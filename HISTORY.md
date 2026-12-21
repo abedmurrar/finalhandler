@@ -1,3 +1,17 @@
+2.1.2-fork.0 / unreleased
+=========================
+
+  * Fork of finalhandler 2.1.1 at abedmurrar/finalhandler, with the same behaviour
+    (pillarjs/finalhandler, by Douglas Christopher Wilson and contributors, MIT License)
+  * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
+    in the shape of `@types/finalhandler`
+  * `import` sees the same names as in 2.1.1 (no `__esModule`)
+  * Requires Node.js 22 or newer
+  * No `var`: `const` and `let` (Biome's `noVar` rule)
+  * Tests on `node:test` (2.1.1's suite, against HTTP/1.1 and HTTP/2), plus a
+    differential test against finalhandler 2.1.1 on random requests to a real server
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
+
 v2.1.1. / 2025-12-01
 ==================
 

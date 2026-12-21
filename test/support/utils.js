@@ -1,10 +1,10 @@
-var assert = require('assert')
-var finalhandler = require('../..')
-var http = require('http')
-var http2 = require('http2')
+const assert = require('assert')
+const finalhandler = require('../..')
+const http = require('http')
+const http2 = require('http2')
 
-var request = require('supertest')
-var SlowWriteStream = require('./sws')
+const request = require('supertest')
+const SlowWriteStream = require('./sws')
 
 exports.assert = assert
 exports.createError = createError
@@ -18,11 +18,11 @@ exports.shouldHaveStatusMessage = shouldHaveStatusMessage
 exports.shouldNotHaveBody = shouldNotHaveBody
 exports.shouldNotHaveHeader = shouldNotHaveHeader
 
-function createError (message, props) {
-  var err = new Error(message)
+function createError(message, props) {
+  const err = new Error(message)
 
   if (props) {
-    for (var prop in props) {
+    for (const prop in props) {
       err[prop] = props[prop]
     }
   }
@@ -30,9 +30,9 @@ function createError (message, props) {
   return err
 }
 
-function createHTTPServer (err, opts) {
+function createHTTPServer(err, opts) {
   return http.createServer(function (req, res) {
-    var done = finalhandler(req, res, opts)
+    const done = finalhandler(req, res, opts)
 
     if (typeof err === 'function') {
       err(req, res, done)
@@ -43,9 +43,9 @@ function createHTTPServer (err, opts) {
   })
 }
 
-function createHTTP2Server (err, opts) {
+function createHTTP2Server(err, opts) {
   return http2.createServer(function (req, res) {
-    var done = finalhandler(req, res, opts)
+    const done = finalhandler(req, res, opts)
 
     if (typeof err === 'function') {
       err(req, res, done)
@@ -56,40 +56,42 @@ function createHTTP2Server (err, opts) {
   })
 }
 
-function createSlowWriteStream () {
+function createSlowWriteStream() {
   return new SlowWriteStream()
 }
 
-function rawrequest (server) {
-  var _headers = {}
-  var _path
+function rawrequest(server) {
+  const _headers = {}
+  let _path
 
-  function expect (status, body, callback) {
+  function expect(status, body, callback) {
     if (arguments.length === 2) {
       _headers[status.toLowerCase()] = body
       return this
     }
 
-    server.listen(function onlisten () {
-      var addr = this.address()
-      var port = addr.port
+    server.listen(function onlisten() {
+      const addr = this.address()
+      const port = addr.port
 
-      var req = http.get({
+      const req = http.get({
         host: '127.0.0.1',
         path: _path,
         port: port
       })
       req.on('error', callback)
-      req.on('response', function onresponse (res) {
-        var buf = ''
+      req.on('response', function onresponse(res) {
+        let buf = ''
 
         res.setEncoding('utf8')
-        res.on('data', function ondata (s) { buf += s })
-        res.on('end', function onend () {
-          var err = null
+        res.on('data', function ondata(s) {
+          buf += s
+        })
+        res.on('end', function onend() {
+          let err = null
 
           try {
-            for (var key in _headers) {
+            for (const key in _headers) {
               assert.strictEqual(res.headers[key], _headers[key])
             }
 
@@ -111,7 +113,7 @@ function rawrequest (server) {
     })
   }
 
-  function get (path) {
+  function get(path) {
     _path = path
 
     return {
@@ -124,37 +126,39 @@ function rawrequest (server) {
   }
 }
 
-function rawrequestHTTP2 (server) {
-  var _headers = {}
-  var _path
+function rawrequestHTTP2(server) {
+  const _headers = {}
+  let _path
 
-  function expect (status, body, callback) {
+  function expect(status, body, callback) {
     if (arguments.length === 2) {
       _headers[status.toLowerCase()] = body
       return this
     }
 
-    server.listen(function onlisten () {
-      var buf = ''
-      var resHeaders
-      var addr = this.address()
-      var port = addr.port
+    server.listen(function onlisten() {
+      let buf = ''
+      let resHeaders
+      const addr = this.address()
+      const port = addr.port
 
-      var client = http2.connect('http://127.0.0.1:' + port)
-      var req = client.request({
+      const client = http2.connect('http://127.0.0.1:' + port)
+      const req = client.request({
         ':method': 'GET',
         ':path': _path.replace(/http:\/\/localhost/, '')
       })
       req.on('error', callback)
-      req.on('response', function onresponse (responseHeaders) {
+      req.on('response', function onresponse(responseHeaders) {
         resHeaders = responseHeaders
       })
-      req.on('data', function ondata (s) { buf += s })
-      req.on('end', function onend () {
-        var err = null
+      req.on('data', function ondata(s) {
+        buf += s
+      })
+      req.on('end', function onend() {
+        let err = null
 
         try {
-          for (var key in _headers) {
+          for (const key in _headers) {
             assert.strictEqual(resHeaders[key], _headers[key])
           }
 
@@ -177,7 +181,7 @@ function rawrequestHTTP2 (server) {
     })
   }
 
-  function get (path) {
+  function get(path) {
     _path = path
 
     return {
@@ -190,19 +194,19 @@ function rawrequestHTTP2 (server) {
   }
 }
 
-function shouldHaveStatusMessage (statusMessage) {
+function shouldHaveStatusMessage(statusMessage) {
   return function (test) {
     assert.strictEqual(test.res.statusMessage, statusMessage, 'should have statusMessage "' + statusMessage + '"')
   }
 }
 
-function shouldNotHaveBody () {
+function shouldNotHaveBody() {
   return function (res) {
     assert.ok(res.text === '' || res.text === undefined)
   }
 }
 
-function shouldNotHaveHeader (header) {
+function shouldNotHaveHeader(header) {
   return function (test) {
     assert.ok(test.res.headers[header] === undefined, 'response does not have header "' + header + '"')
   }

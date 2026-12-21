@@ -9,6 +9,24 @@
 
 Node.js function to invoke as the final step to respond to HTTP request.
 
+## This fork
+
+This is [abedmurrar/finalhandler](https://github.com/abedmurrar/finalhandler), a fork of
+[pillarjs/finalhandler](https://github.com/pillarjs/finalhandler) used by
+[abedmurrar/express](https://github.com/abedmurrar/express). It behaves
+exactly as finalhandler 2.1.1 does (a differential test sends random
+requests to a real HTTP server, with random errors, options, `NODE_ENV`,
+request bodies, rewritten URLs and response state, and compares every byte
+the client receives, every call made on the response and every `onerror`
+call), and differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
+    a hand-written `index.d.ts` in the shape of `@types/finalhandler`
+  * Node.js 22 or newer
+  * tests on `node:test`, with 100% coverage
+
+It is not published to npm: abedmurrar/express vendors it.
+
 ## Installation
 
 This is a [Node.js](https://nodejs.org/en/) module available through the
@@ -18,6 +36,8 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 ```sh
 $ npm install finalhandler
 ```
+
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
 
 ## API
 
