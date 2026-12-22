@@ -11,6 +11,11 @@
   * Tests on `node:test` (2.1.1's suite, against HTTP/1.1 and HTTP/2), plus a
     differential test against finalhandler 2.1.1 on random requests to a real server
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
+  * On HTTP/2, the error page leaves out `Keep-Alive`, `Proxy-Connection`,
+    `Transfer-Encoding`, `Upgrade`, `HTTP2-Settings` and `TE` (RFC 9113
+    section 8.2.2) when the app or the error set them. Node throws
+    ERR_HTTP2_INVALID_CONNECTION_HEADERS for them when the page is sent,
+    where no handler catches it, which ended the process (test/http2.js)
 
 v2.1.1. / 2025-12-01
 ==================
