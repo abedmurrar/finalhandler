@@ -16,6 +16,10 @@
     section 8.2.2) when the app or the error set them. Node throws
     ERR_HTTP2_INVALID_CONNECTION_HEADERS for them when the page is sent,
     where no handler catches it, which ended the process (test/http2.js)
+  * The error page skips `replaceAll()` for a line break or a double space the
+    message doesn't have (a 404 message has neither): `replaceAll()` with a
+    string scans as slowly when nothing matches, about 140 ns for both on
+    Node 24, against about 20 ns for two `includes()`. The page is the same
 
 v2.1.1. / 2025-12-01
 ==================
