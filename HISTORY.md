@@ -19,6 +19,10 @@
   * No `var`: `const` and `let` (Biome's `noVar` rule)
   * Tests on `node:test` (2.1.1's suite, against HTTP/1.1 and HTTP/2), plus a
     differential test against finalhandler 2.1.1 on random requests to a real server
+  * fix: the error page shows the status code where it has no message and the
+    status has no name (such as 499), where 2.1.1 showed `undefined`
+    (upstream's unreleased commit 55e9f2c9, by Johnny J. Huirilef Millán,
+    upstream PR 170, with its test)
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
   * On HTTP/2, the error page leaves out `Keep-Alive`, `Proxy-Connection`,
     `Transfer-Encoding`, `Upgrade`, `HTTP2-Settings` and `TE` (RFC 9113
