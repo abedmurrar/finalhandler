@@ -361,9 +361,37 @@ function send(
   // unpipe everything from the request
   req.unpipe()
 
+  // Not in finalhandler 2.1.1: when the whole request has arrived, write now
+  // and read the rest after, where 2.1.1 writes in the request's 'end' event
+  if (hasArrived(req)) {
+    write()
+    req.resume()
+    return
+  }
+
   // flush the request
   onFinished(req, write)
   req.resume()
+}
+
+/**
+ * Whether nothing more of the request will arrive, though its end may not
+ * have been read: a request without a body or one whose body the server has
+ * received (`complete`). While the request handler runs, Node hasn't marked
+ * even a request without a body `complete` yet, so the framing says it:
+ * HTTP/1 has no body without `Transfer-Encoding` or a non-zero
+ * `Content-Length` (RFC 9112 section 6.3), and on HTTP/2 the client ended
+ * the stream with its headers (`endAfterHeaders`). Not in finalhandler 2.1.1.
+ * @private
+ */
+
+function hasArrived(req: IncomingMessage): boolean {
+  if (req.complete) return true
+  if (req.httpVersionMajor >= 2) {
+    return (req as unknown as { stream: { endAfterHeaders: boolean } }).stream.endAfterHeaders
+  }
+  const length = req.headers['content-length']
+  return req.headers['transfer-encoding'] === undefined && (length === undefined || length === '0')
 }
 
 /**
