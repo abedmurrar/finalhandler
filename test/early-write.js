@@ -6,6 +6,7 @@
 
 const { after, before, describe, it } = require('node:test')
 const assert = require('node:assert')
+const { Buffer } = require('node:buffer')
 const http = require('node:http')
 const http2 = require('node:http2')
 const net = require('node:net')
