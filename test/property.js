@@ -343,6 +343,20 @@ async function observe(spec, finalhandler) {
   }
 }
 
+// The 3.x line writes the page while done() runs when the whole request has
+// arrived, where 2.1.1 writes it in the request's 'end' event: the same calls
+// in the same order, but before done() returns, so before the 'result' entry.
+// That entry is compared apart from its place; test/early-write.js checks when
+// the page is written.
+function placeOfResultApart(observed) {
+  const i = observed.log.findIndex((entry) => entry.startsWith('result |'))
+  return {
+    ...observed,
+    log: observed.log.filter((_, j) => j !== i),
+    result: observed.log[i]
+  }
+}
+
 // --- the properties ----------------------------------------------------------
 
 describe('finalhandler(req, res, options)(err)', () => {
@@ -351,7 +365,7 @@ describe('finalhandler(req, res, options)(err)', () => {
       fc.asyncProperty(caseSpec, async (spec) => {
         const ours = await observe(spec, fork)
         const theirs = await observe(spec, reference)
-        assert.deepStrictEqual(ours, theirs)
+        assert.deepStrictEqual(placeOfResultApart(ours), placeOfResultApart(theirs))
       }),
       { numRuns: RUNS, seed: SEED }
     )

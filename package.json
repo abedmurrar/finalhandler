@@ -1,7 +1,7 @@
 {
   "name": "finalhandler",
   "description": "Node.js final http responder",
-  "version": "2.1.2-fork.0",
+  "version": "3.0.0-fork.0",
   "author": "Douglas Christopher Wilson <doug@somethingdoug.com>",
   "license": "MIT",
   "repository": "abedmurrar/finalhandler",
@@ -44,7 +44,7 @@
     "build": "tsc -p tsconfig.json",
     "lint": "biome ci .",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
-    "test": "npm run build && node --test test/test.js test/property.js test/http2.js",
-    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/test.js test/property.js test/http2.js"
+    "test": "npm run build && node --test test/test.js test/property.js test/http2.js test/early-write.js",
+    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/test.js test/property.js test/http2.js test/early-write.js"
   }
 }

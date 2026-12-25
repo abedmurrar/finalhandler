@@ -1,3 +1,12 @@
+3.0.0-fork.0 / unreleased
+=========================
+
+  * The 3.x line, for abedmurrar/express 6.x: `2.x` with one breaking change
+  * When the whole request has arrived (no body, or `req.complete`), write the
+    page while the returned function runs, not in the request's `'end'` event;
+    a `req.on('end')` listener now runs after the page is sent
+  * A request whose body is still arriving waits for it, as before
+
 2.1.2-fork.0 / unreleased
 =========================
 

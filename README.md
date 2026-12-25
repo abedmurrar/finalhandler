@@ -33,6 +33,25 @@ It differs from 2.1.1 in how it is built too:
 
 It is not published to npm: abedmurrar/express vendors it.
 
+### The 3.x line
+
+This branch, `3.x`, is for abedmurrar/express 6.x. It is `2.x` with one
+breaking change: when the whole request has arrived, the page is written
+while the function finalhandler returns runs, where 2.1.1 writes it in the
+request's `'end'` event. A request has arrived when it has no body
+(HTTP/1 without `Transfer-Encoding` or a non-zero `Content-Length`, or an
+HTTP/2 stream the client ended with its headers) or the server has received
+all of it (`req.complete`). The bytes sent and the calls made on the
+response are the same as 2.1.1's, in the same order; they come before the
+function returns. A request whose body is still arriving waits for it, as
+in 2.1.1.
+
+What changes for an app: a `req.on('end')` listener now runs after the page
+is sent, so one that sets a header throws `ERR_HTTP_HEADERS_SENT`. In
+exchange, a 404 skips waiting for an event: about 1.3 µs less per request
+in abedmurrar/express. `test/early-write.js` checks when the page is
+written, and the differential test compares everything else with 2.1.1.
+
 ## Installation
 
 This is a [Node.js](https://nodejs.org/en/) module available through the
