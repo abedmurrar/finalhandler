@@ -235,6 +235,23 @@ let current = null
 
 function handle(req, res) {
   const { spec, finalhandler, log } = current
+  // A connection destroyed while done() runs (finalhandler does it when the
+  // headers are already sent) is compared by the call alone. What the client
+  // then sees depends on timing: on a reset (Windows sends one when the server
+  // has not read the whole request) it can lose bytes it was sent before, and
+  // may or may not get ECONNRESET. Everything written before is in the log.
+  // The server's own destroy after a `Connection: close` response comes later
+  // and is not recorded.
+  const observed = current
+  let calling = false
+  const destroy = req.socket.destroy
+  req.socket.destroy = function (...args) {
+    if (calling && !observed.destroyed) {
+      log.push(['socket destroy', ...args.map(show)])
+      observed.destroyed = true
+    }
+    return destroy.apply(this, args)
+  }
   const run = () => {
     const err = buildError(spec.error)
     log.err = err.value
@@ -268,6 +285,7 @@ function handle(req, res) {
 
     instrument(res, log)
     log.push(['returned', typeof done, done.name, done.length])
+    calling = true
     try {
       const result = err.call === 'none' ? done() : done(err.value)
       log.push(['result', show(result)])
@@ -275,6 +293,8 @@ function handle(req, res) {
       // the same error from both, or a difference
       log.push(['threw', e.name, e.code, e.message])
       res.destroy()
+    } finally {
+      calling = false
     }
 
     if (r.started) {
@@ -324,8 +344,9 @@ function rawRequest(spec) {
 
 async function observe(spec, finalhandler) {
   const log = []
-  current = { spec, finalhandler, log }
-  const received = await new Promise((resolve) => {
+  current = { spec, finalhandler, log, destroyed: false }
+  const observed = current
+  let received = await new Promise((resolve) => {
     const chunks = []
     const socket = net.connect(port, '127.0.0.1', () => socket.end(rawRequest(spec)))
     socket.on('data', (chunk) => chunks.push(chunk))
@@ -336,6 +357,7 @@ async function observe(spec, finalhandler) {
   // the onerror callback runs on setImmediate
   await new Promise((resolve) => setImmediate(resolve))
   await new Promise((resolve) => setImmediate(resolve))
+  if (observed.destroyed) received = '[destroyed]'
   current = null
   return {
     received: received.replace(/^Date: .*$/m, 'Date: -'),
