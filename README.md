@@ -31,6 +31,10 @@ catches a throw, so a header Node refuses there ends the process:
 For the same reason it checks again, before it writes the page, that nothing
 else answered while the request's body was arriving, such as a timeout.
 
+An error after the response was ended leaves the connection open, where 2.1.1
+closed it: that cut the rest of a large response, or the next request on that
+connection. A response that isn't ended is still cut.
+
 For a status with no name, such as 499, the page says the status, where
 2.1.1's said `undefined`.
 
