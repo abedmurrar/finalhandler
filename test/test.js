@@ -674,6 +674,22 @@ const topDescribe = function (type, createServer) {
       wrapper(request(server).get('/foo')).expect(301, '01', done)
     })
 
+    it('should let a response that was ended finish', function (_t, done) {
+      const body = 'a'.repeat(8 * 1024 * 1024)
+      const server = createServer(function (req, res) {
+        res.end(body)
+        finalhandler(req, res)(createError('too late'))
+      })
+
+      wrapper(request(server).get('/foo'))
+        .expect(200)
+        .end(function (err, res) {
+          if (err) return done(err)
+          assert.strictEqual(res.text.length, body.length)
+          done()
+        })
+    })
+
     it('should terminate on error', function (_t, done) {
       const server = createServer(function (req, res) {
         const done = finalhandler(req, res)
