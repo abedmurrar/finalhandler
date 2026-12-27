@@ -18,11 +18,18 @@ exactly as finalhandler 2.1.1 does (a differential test sends random
 requests to a real HTTP server, with random errors, options, `NODE_ENV`,
 request bodies, rewritten URLs and response state, and compares every byte
 the client receives, every call made on the response and every `onerror`
-call), with one fix: on HTTP/2, the error page leaves out the HTTP/1
-connection headers (`Keep-Alive`, `Proxy-Connection`, `Transfer-Encoding`,
-`Upgrade`, `HTTP2-Settings`, `TE`) that the app or the error set. Node
-throws for those when an HTTP/2 response is sent, and finalhandler sends
-its page where nothing catches the throw, so 2.1.1 ends the process.
+call), but for pages that 2.1.1 can't send. It writes its page where nothing
+catches a throw, so a header Node refuses there ends the process:
+
+  * a header in the error's `headers` that Node refuses (no value, or a line
+    break in it) is left out
+  * `Trailer` and `Transfer-Encoding`, which the app may have set before it
+    failed, are left out: the page is sent whole, with a `Content-Length`
+  * on HTTP/2, the HTTP/1 connection headers (`Keep-Alive`,
+    `Proxy-Connection`, `Upgrade`, `HTTP2-Settings`, `TE`) are left out
+
+For a status with no name, such as 499, the page says the status, where
+2.1.1's said `undefined`.
 
 It differs from 2.1.1 in how it is built too:
 
