@@ -28,6 +28,9 @@ catches a throw, so a header Node refuses there ends the process:
   * on HTTP/2, the HTTP/1 connection headers (`Keep-Alive`,
     `Proxy-Connection`, `Upgrade`, `HTTP2-Settings`, `TE`) are left out
 
+For the same reason it checks again, before it writes the page, that nothing
+else answered while the request's body was arriving, such as a timeout.
+
 For a status with no name, such as 499, the page says the status, where
 2.1.1's said `undefined`.
 

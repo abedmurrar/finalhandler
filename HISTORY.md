@@ -22,6 +22,9 @@
     handler that fails before it streams may have set. The page has a
     `Content-Length`: Node throws for a `Trailer` with it, which also ended the
     process, and clients refuse it with a `Transfer-Encoding`
+  * fix: the page isn't written when something else answered while the request's
+    body was arriving, such as a timeout. 2.1.1 threw there too, which ended the
+    process (upstream's open PR 163, by hata6502, with its test)
   * perf: a header is removed only when it is set: Node deletes the property of
     one that isn't too, about 1,500 instructions each
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
