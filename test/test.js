@@ -645,7 +645,7 @@ const topDescribe = function (type, createServer) {
         res.end('answered by the app')
       })
 
-      wrapper(request(server).post('/foo')).expect(200, 'answered by the app', done)
+      wrapper(request(server).post('/foo').send({ a: 1 })).expect(200, 'answered by the app', done)
     })
 
     it('should send one page when called twice', function (_t, done) {
@@ -655,7 +655,7 @@ const topDescribe = function (type, createServer) {
         done(createError('timed out', { status: 503 }))
       })
 
-      wrapper(request(server).post('/foo')).expect(404, /Cannot POST/, done)
+      wrapper(request(server).post('/foo').send({ a: 1 })).expect(404, /Cannot POST/, done)
     })
   })
 
