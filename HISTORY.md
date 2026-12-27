@@ -23,6 +23,14 @@
     status has no name (such as 499), where 2.1.1 showed `undefined`
     (upstream's unreleased commit 55e9f2c9, by Johnny J. Huirilef Millán,
     upstream PR 170, with its test)
+  * fix: the error page is sent when the error's `headers` have one that Node
+    refuses (no value, a line break, a name with a space), without that header.
+    2.1.1 threw while it wrote the page, where no handler catches it: the client
+    got no answer and the process ended
+  * fix: the error page leaves out `Trailer` and `Transfer-Encoding`, which a
+    handler that fails before it streams may have set. The page has a
+    `Content-Length`: Node throws for a `Trailer` with it, which also ended the
+    process, and clients refuse it with a `Transfer-Encoding`
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
   * On HTTP/2, the error page leaves out `Keep-Alive`, `Proxy-Connection`,
     `Transfer-Encoding`, `Upgrade`, `HTTP2-Settings` and `TE` (RFC 9113
