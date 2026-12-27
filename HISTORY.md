@@ -25,6 +25,10 @@
   * fix: the page isn't written when something else answered while the request's
     body was arriving, such as a timeout. 2.1.1 threw there too, which ended the
     process (upstream's open PR 163, by hata6502, with its test)
+  * fix: an error after the response was ended no longer closes the connection,
+    which cut what was still being sent of a large response, or the next request
+    on that connection. A response that has started but isn't ended is still cut,
+    so the client can tell that it failed
   * perf: a header is removed only when it is set: Node deletes the property of
     one that isn't too, about 1,500 instructions each
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
