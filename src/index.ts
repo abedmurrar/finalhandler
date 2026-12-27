@@ -295,6 +295,16 @@ function getResponseStatusCode(res: ServerResponse): number {
 }
 
 /**
+ * Remove a header, if it is set. Node's `removeHeader` deletes the property of
+ * one that isn't too, which costs much more than asking.
+ * @private
+ */
+
+function removeHeader(res: ServerResponse, name: string): void {
+  if (res.hasHeader(name)) res.removeHeader(name)
+}
+
+/**
  * Send response.
  *
  * @param {IncomingMessage} req
@@ -324,9 +334,9 @@ function send(
     }
 
     // remove any content headers
-    res.removeHeader('Content-Encoding')
-    res.removeHeader('Content-Language')
-    res.removeHeader('Content-Range')
+    removeHeader(res, 'Content-Encoding')
+    removeHeader(res, 'Content-Language')
+    removeHeader(res, 'Content-Range')
 
     // response headers. Not in finalhandler 2.1.1: one that Node refuses (with
     // no value, or a line break in it) is left out. It threw here, where no
@@ -343,8 +353,8 @@ function send(
     // what the app or the error set for a chunked response goes. Node throws
     // for a Trailer without chunks, and a client refuses a Content-Length
     // with a Transfer-Encoding (RFC 9112 section 6.2)
-    res.removeHeader('Trailer')
-    res.removeHeader('Transfer-Encoding')
+    removeHeader(res, 'Trailer')
+    removeHeader(res, 'Transfer-Encoding')
 
     // Not in finalhandler 2.1.1: on HTTP/2, an HTTP/1 header the app or the
     // error set would make Node throw when the page is sent, here where no
