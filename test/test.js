@@ -815,6 +815,40 @@ const topDescribe = function (type, createServer) {
   })
 }
 
+// Not from upstream. With this option of Node's (24.12; other versions ignore
+// it), a request without a body starts out ended and never emits 'end'.
+describe('a server with optimizeEmptyRequests', function () {
+  for (const [name, err, status] of [
+    ['404', undefined, 404],
+    ['error', createError('no', { status: 418 }), 418]
+  ]) {
+    for (const method of ['GET', 'HEAD', 'DELETE', 'POST']) {
+      it(`should send the ${name} page for a ${method}`, function (_t, done) {
+        const server = http.createServer({ optimizeEmptyRequests: true }, function (req, res) {
+          finalhandler(req, res, { env: 'test', onerror() {} })(err)
+        })
+        server.listen(0, function () {
+          const { port } = server.address()
+          const req = http.request({ port, method, agent: false }, function (res) {
+            res.resume()
+            res.on('end', function () {
+              server.close()
+              assert.strictEqual(res.statusCode, status)
+              done()
+            })
+          })
+          req.setTimeout(2000, function () {
+            server.close()
+            req.destroy(new Error('no answer'))
+          })
+          req.on('error', done)
+          req.end(method === 'POST' ? 'a body' : undefined)
+        })
+      })
+    }
+  }
+})
+
 const servers = [
   ['http', createHTTPServer],
   ['http2', createHTTP2Server]
