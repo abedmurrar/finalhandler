@@ -38,6 +38,9 @@
     which cut what was still being sent of a large response, or the next request
     on that connection. A response that has started but isn't ended is still cut,
     so the client can tell that it failed
+  * fix: the 404 and error pages are sent on a server with Node's
+    `optimizeEmptyRequests` option (24.12). A request without a body starts out
+    ended there and never emits `end`, which 2.1.1 waited for: no answer at all
   * perf: a header is removed only when it is set: Node deletes the property of
     one that isn't too, about 1,500 instructions each
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
