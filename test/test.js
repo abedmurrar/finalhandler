@@ -7,6 +7,7 @@ const { describe, it } = require('node:test')
 const { Buffer } = require('node:buffer')
 const finalhandler = require('..')
 const http = require('http')
+const { Readable } = require('node:stream')
 
 const utils = require('./support/utils')
 
@@ -859,3 +860,28 @@ for (let i = 0; i < servers.length; i++) {
 
   describe(servers[i][0], tests)
 }
+
+it('should send the page to a response made by hand, without hasHeader', function (_t, done) {
+  // as in tests without a server: only the functions that finalhandler 2.1.1 calls
+  const headers = {}
+  const res = {
+    statusCode: 200,
+    headers,
+    setHeader(name, value) {
+      headers[name.toLowerCase()] = value
+    },
+    getHeader: (name) => headers[name.toLowerCase()],
+    removeHeader(name) {
+      delete headers[name.toLowerCase()]
+    },
+    end(body) {
+      assert.strictEqual(res.statusCode, 503)
+      assert.match(body, /<pre>Service Unavailable<\/pre>/)
+      assert.strictEqual(headers['content-encoding'], undefined)
+      done()
+    }
+  }
+  res.setHeader('Content-Encoding', 'gzip')
+  const req = Object.assign(Readable.from([]), { method: 'GET', url: '/', headers: {} })
+  finalhandler(req, res, { env: 'production', onerror() {} })(createError('no', { status: 503 }))
+})

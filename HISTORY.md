@@ -34,6 +34,9 @@
     ended there and never emits `end`, which 2.1.1 waited for: no answer at all
   * perf: a header is removed only when it is set: Node deletes the property of
     one that isn't too, about 1,500 instructions each
+  * fix: a response made by hand without `hasHeader`, as in a test without a
+    server, gets its page again: only Node's own `removeHeader` is asked first
+    whether the header is set
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
   * On HTTP/2, the error page leaves out `Keep-Alive`, `Proxy-Connection`,
     `Transfer-Encoding`, `Upgrade`, `HTTP2-Settings` and `TE` (RFC 9113
