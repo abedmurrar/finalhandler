@@ -17,6 +17,7 @@ const { Buffer } = require('node:buffer') as typeof import('node:buffer')
 const debug = (require('debug') as typeof import('debug'))('finalhandler')
 const encodeUrl = require('encodeurl') as typeof import('encodeurl')
 const escapeHtml = require('escape-html') as typeof import('escape-html')
+const http = require('node:http') as typeof import('node:http')
 const onFinished = require('on-finished') as typeof import('on-finished')
 const parseUrl = require('parseurl') as typeof import('parseurl')
 const statuses = require('statuses') as typeof import('statuses')
@@ -27,6 +28,7 @@ const statuses = require('statuses') as typeof import('statuses')
  */
 
 const isFinished = onFinished.isFinished
+const nodeRemoveHeader = http.ServerResponse.prototype.removeHeader
 
 /**
  * Not in finalhandler 2.1.1: the connection-specific headers HTTP/2 forbids
@@ -298,13 +300,14 @@ function getResponseStatusCode(res: ServerResponse): number {
 }
 
 /**
- * Remove a header, if it is set. Node's `removeHeader` deletes the property of
- * one that isn't too, which costs much more than asking.
+ * Remove a header. Node's `removeHeader` deletes the property of one that isn't
+ * set too, which costs much more than asking. Another one, as a mock in a test
+ * has, is always called: there may be no `hasHeader` that goes with it.
  * @private
  */
 
 function removeHeader(res: ServerResponse, name: string): void {
-  if (res.hasHeader(name)) res.removeHeader(name)
+  if (res.removeHeader !== nodeRemoveHeader || res.hasHeader(name)) res.removeHeader(name)
 }
 
 /**
