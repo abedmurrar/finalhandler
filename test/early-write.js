@@ -61,6 +61,28 @@ describe('writing the page', function () {
     assert.deepStrictEqual(seen, [true, false])
   })
 
+  it('answers a request line that claims HTTP/2 as one of HTTP/1.1', async function () {
+    const thrown = []
+    handler = (req, res) => {
+      try {
+        finalhandler(req, res)()
+      } catch (err) {
+        thrown.push(err)
+        res.destroy()
+      }
+    }
+    for (const rest of ['\r\n', 'Content-Length: 3\r\n\r\nabc']) {
+      const [claimed, usual] = await Promise.all(
+        ['2.0', '1.1'].map((version) =>
+          exchange([`POST /foo HTTP/${version}\r\nHost: x\r\nConnection: close\r\n${rest}`])
+        )
+      )
+      assert.deepStrictEqual(thrown, [])
+      assert.deepStrictEqual(statusLines(claimed), ['HTTP/1.1 404 Not Found'])
+      assert.strictEqual(claimed.replace(/^Date: .*$/m, ''), usual.replace(/^Date: .*$/m, ''))
+    }
+  })
+
   it('writes it while done() runs for a body that has arrived but was not read', async function () {
     const seen = []
     handler = (req, res) => {
