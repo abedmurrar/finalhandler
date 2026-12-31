@@ -6,6 +6,8 @@
     page while the returned function runs, not in the request's `'end'` event;
     a `req.on('end')` listener now runs after the page is sent
   * A request whose body is still arriving waits for it, as before
+  * A request that claims HTTP/2 in its request line, on an HTTP/1 server, is
+    answered as one of HTTP/1.1, as in 2.x
 
 2.1.2-fork.0 / unreleased
 =========================

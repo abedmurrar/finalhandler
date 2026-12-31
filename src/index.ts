@@ -425,15 +425,16 @@ function send(
  * even a request without a body `complete` yet, so the framing says it:
  * HTTP/1 has no body without `Transfer-Encoding` or a non-zero
  * `Content-Length` (RFC 9112 section 6.3), and on HTTP/2 the client ended
- * the stream with its headers (`endAfterHeaders`). Not in finalhandler 2.1.1.
+ * the stream with its headers (`endAfterHeaders`). The version alone doesn't tell
+ * which it is: a client can write `GET / HTTP/2.0` to an HTTP/1 server, and only a
+ * request of HTTP/2 has a stream. Not in finalhandler 2.1.1.
  * @private
  */
 
 function hasArrived(req: IncomingMessage): boolean {
   if (req.complete) return true
-  if (req.httpVersionMajor >= 2) {
-    return (req as unknown as { stream: { endAfterHeaders: boolean } }).stream.endAfterHeaders
-  }
+  const { stream } = req as unknown as { stream?: { endAfterHeaders: boolean } }
+  if (stream !== undefined && req.httpVersionMajor >= 2) return stream.endAfterHeaders
   const length = req.headers['content-length']
   return req.headers['transfer-encoding'] === undefined && (length === undefined || length === '0')
 }
