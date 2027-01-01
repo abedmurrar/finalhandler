@@ -48,6 +48,9 @@
   * fix: a response made by hand without `hasHeader`, as in a test without a
     server, gets its page again: only Node's own `removeHeader` is asked first
     whether the header is set
+  * fix: a `res.statusCode` of `NaN` (`Number()` of something that isn't a number)
+    gives a 500. 2.1.1 passed it to Node, which throws for it where no handler
+    catches it: the client got no answer and the process ended
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage
   * On HTTP/2, the error page leaves out `Keep-Alive`, `Proxy-Connection`,
     `Transfer-Encoding`, `Upgrade`, `HTTP2-Settings` and `TE` (RFC 9113
