@@ -19,7 +19,7 @@ requests to a real HTTP server, with random errors, options, `NODE_ENV`,
 request bodies, rewritten URLs and response state, and compares every byte
 the client receives, every call made on the response and every `onerror`
 call), but for pages that 2.1.1 can't send. It writes its page where nothing
-catches a throw, so a header Node refuses there ends the process:
+catches a throw, so a header or status Node refuses there ends the process:
 
   * a header in the error's `headers` that Node refuses (no value, or a line
     break in it) is left out
@@ -27,6 +27,7 @@ catches a throw, so a header Node refuses there ends the process:
     failed, are left out: the page is sent whole, with a `Content-Length`
   * on HTTP/2, the HTTP/1 connection headers (`Keep-Alive`,
     `Proxy-Connection`, `Upgrade`, `HTTP2-Settings`, `TE`) are left out
+  * a `res.statusCode` of `NaN` gives a 500
 
 For the same reason it checks again, before it writes the page, that nothing
 else answered while the request's body was arriving, such as a timeout.
